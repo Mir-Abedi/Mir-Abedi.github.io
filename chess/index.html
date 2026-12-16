@@ -3,10 +3,10 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Chess vs Stockfish · Amirhossein Abedi</title>
+    <title>Chess vs Jev · Amirhossein Abedi</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Fraunces:opsz,wght@9..144,400;9..144,600&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+Symbols+2&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Fraunces:opsz,wght@9..144,400;9..144,600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="../styles.css">
     <style>
         .game {
@@ -19,640 +19,340 @@
             align-items: flex-start;
         }
         .board-wrap {
+            position: relative;
             padding: 14px;
             background: var(--ink);
             border-radius: 14px;
             box-shadow: 0 18px 40px rgba(27, 34, 48, .18);
         }
-        .chessboard {
+        #board {
             display: grid;
-            grid-template-columns: repeat(8, 1fr);
-            grid-template-rows: repeat(8, 1fr);
+            grid-template: repeat(8, 1fr) / repeat(8, 1fr);
             width: min(calc(100vw - 76px), 560px);
             aspect-ratio: 1;
             border-radius: 6px;
             overflow: hidden;
-        }
-        .square {
-            position: relative;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            font-family: 'Noto Sans Symbols 2', 'Segoe UI Symbol', 'Apple Symbols', sans-serif;
-            font-size: min(8.4vw, 50px);
-            line-height: 1;
-            cursor: pointer;
             user-select: none;
         }
-        .light { background-color: #ece8de; }
-        .dark { background-color: #8293bd; }
-        .selected { background-color: #f2d27a; }
-        .possible-move::after {
-            content: '';
-            position: absolute;
-            width: 30%;
-            height: 30%;
-            border-radius: 50%;
-            background: rgba(27, 34, 48, .28);
+        .sq { position: relative; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+        .light { background: #ece8de; }
+        .dark { background: #8293bd; }
+        .last::before, .sel::before, .check::before { content: ''; position: absolute; inset: 0; }
+        .last::before { background: rgba(242, 210, 122, .6); }
+        .sel::before { background: #f2d27a; }
+        .check::before { background: radial-gradient(rgba(194, 65, 12, .9), transparent 70%); }
+        .target::after { content: ''; position: absolute; width: 28%; height: 28%; border-radius: 50%; background: rgba(27, 34, 48, .28); }
+        .target.capture::after { width: 86%; height: 86%; background: none; border: 4px solid rgba(27, 34, 48, .32); }
+        .piece { position: relative; z-index: 1; width: 84%; height: 84%; stroke-width: 1.4; stroke-linejoin: round; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, .25)); }
+        .piece.w { fill: #fbfbf7; stroke: #1b2230; }
+        .piece.b { fill: #1b2230; stroke: #0b0f18; }
+        .coord { position: absolute; z-index: 1; font: 600 10px var(--mono); }
+        .coord.rank { top: 3px; left: 4px; }
+        .coord.file { bottom: 2px; right: 4px; }
+        .light .coord { color: #8293bd; }
+        .dark .coord { color: #ece8de; }
+        #banner {
+            position: absolute; inset: 14px; z-index: 2;
+            display: flex; align-items: center; justify-content: center;
+            border-radius: 6px; background: rgba(27, 34, 48, .45); pointer-events: none;
         }
-        .possible-move:not(:empty)::after {
-            width: 86%;
-            height: 86%;
-            background: transparent;
-            border: 4px solid rgba(27, 34, 48, .32);
+        #banner[hidden] { display: none; }
+        #banner div {
+            background: var(--card); padding: 18px 28px; border-radius: 12px;
+            font-family: var(--serif); font-size: 26px; text-align: center;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, .3);
         }
-        .piece-w { color: #fff; -webkit-text-stroke: 1.4px var(--ink); text-shadow: 0 2px 3px rgba(0, 0, 0, .25); }
-        .piece-b { color: var(--ink); text-shadow: 0 2px 3px rgba(0, 0, 0, .2); }
 
-        .side { flex: 1 1 260px; max-width: 360px; display: flex; flex-direction: column; gap: 14px; }
+        .side { flex: 1 1 260px; max-width: 380px; display: flex; flex-direction: column; gap: 14px; }
         .group { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 18px 20px; }
         .group .mono { margin-bottom: 12px; }
-        .status {
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            font-family: var(--serif);
-            font-size: 24px;
-        }
-        .status::before { content: ''; width: 10px; height: 10px; border-radius: 50%; background: var(--green); }
+        #status { min-height: 34px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-family: var(--serif); font-size: 22px; line-height: 1.2; }
+        #status .btn { font-family: var(--sans); }
+        .btn.promo { width: 44px; padding: 0; }
+        .btn.promo .piece { width: 30px; height: 30px; }
         .controls { display: flex; flex-wrap: wrap; gap: 8px; }
         .hint { margin: 10px 0 0; font-size: 13px; color: var(--muted); line-height: 1.5; }
-        .hint code { font-family: var(--mono); font-size: 12px; background: var(--accent-soft); padding: 1px 5px; border-radius: 4px; white-space: nowrap; }
-        .history {
-            max-height: 200px;
-            overflow-y: auto;
-            font-family: var(--mono);
-            font-size: 13px;
-        }
+        #moves { font: 13px/1.6 var(--mono); color: var(--muted); max-height: 220px; overflow-y: auto; }
     </style>
 </head>
 <body>
+    <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+        <symbol id="p-p" viewBox="0 0 45 45">
+            <circle cx="22.5" cy="12.5" r="5"/>
+            <path d="M22.5 17.5c-3.8 0-6.6 2.6-6.6 5.7 0 2.3 1.3 3.9 2.7 5.2 1 1 1.5 1.8 1.6 3.1h4.6c.1-1.3.6-2.1 1.6-3.1 1.4-1.3 2.7-2.9 2.7-5.2 0-3.1-2.8-5.7-6.6-5.7z"/>
+            <path d="M13 31.5h19l2.5 5.5H10.5z"/><rect x="9.5" y="37" width="26" height="4.5" rx="1.6"/>
+        </symbol>
+        <symbol id="p-r" viewBox="0 0 45 45">
+            <path d="M12 8h5v3.5h3.5V8h4v3.5H28V8h5v8.5l-2.5 2.5v10l2.5 2.5h-21l2.5-2.5V19L12 16.5z"/>
+            <path d="M13 31.5h19l2.5 5.5H10.5z"/><rect x="9.5" y="37" width="26" height="4.5" rx="1.6"/>
+        </symbol>
+        <symbol id="p-n" viewBox="0 0 45 45">
+            <path d="M14.5 37c0-5.2 1-8.4 3.4-11 1.8-1.9 3.4-3 4.3-4.9.5-1.2.2-2.4-.8-3.2-1.7 2.1-4 3.6-6.3 4.2-1.5.4-2.8-.9-2.5-2.4.4-2.1 1.4-3.9 3.1-5.3l5.3-4.4c1.6-1.4 3.6-2.2 5.7-2.3l1.2-3.7 2.5 3.1c4 1.9 6.5 5.9 6.9 10.4.2 2 .3 4.1.3 6.1V37z"/>
+            <path d="M13 31.5h19l2.5 5.5H10.5z"/><rect x="9.5" y="37" width="26" height="4.5" rx="1.6"/>
+        </symbol>
+        <symbol id="p-b" viewBox="0 0 45 45">
+            <circle cx="22.5" cy="7.6" r="2.1"/>
+            <path d="M22.5 9.6c-2.6 3.1-4.4 5.6-5.4 7.8-1 2.2-1.5 4.1-1.5 5.8 0 2.2 1 4 2.5 5.4h8.8c1.5-1.4 2.5-3.2 2.5-5.4 0-1.7-.5-3.6-1.5-5.8-1-2.2-2.8-4.7-5.4-7.8z"/>
+            <path d="M19.8 22.2l5.4-5.4" fill="none" stroke-linecap="round"/>
+            <path d="M16 28.6h13l1.6 3.4H14.4z"/>
+            <path d="M13 31.5h19l2.5 5.5H10.5z"/><rect x="9.5" y="37" width="26" height="4.5" rx="1.6"/>
+        </symbol>
+        <symbol id="p-q" viewBox="0 0 45 45">
+            <circle cx="10" cy="14.5" r="2.1"/><circle cx="16.5" cy="11" r="2.1"/><circle cx="22.5" cy="9.5" r="2.3"/>
+            <circle cx="28.5" cy="11" r="2.1"/><circle cx="35" cy="14.5" r="2.1"/>
+            <path d="M10.5 16.5l3 11.5h18l3-11.5-5.2 5.5-3.3-8.5-3.5 8-3.5-8-3.3 8.5z"/>
+            <path d="M13.5 28h18l1.5 3.5H12z"/>
+            <path d="M13 31.5h19l2.5 5.5H10.5z"/><rect x="9.5" y="37" width="26" height="4.5" rx="1.6"/>
+        </symbol>
+        <symbol id="p-k" viewBox="0 0 45 45">
+            <path d="M22.5 4v8.5M18.8 7.6h7.4" fill="none" stroke-linecap="round" stroke-width="2.6"/>
+            <path d="M22.5 12.5c-5.6 0-9.7 3.9-9.7 8.6 0 3 1.6 5.3 3 7.1.8 1.1 1.3 2 1.4 2.8h10.6c.1-.8.6-1.7 1.4-2.8 1.4-1.8 3-4.1 3-7.1 0-4.7-4.1-8.6-9.7-8.6z"/>
+            <path d="M13 31.5h19l2.5 5.5H10.5z"/><rect x="9.5" y="37" width="26" height="4.5" rx="1.6"/>
+        </symbol>
+    </svg>
+
     <header class="app-header">
         <a class="app-back" href="../">← Amirhossein Abedi</a>
-        <h1 class="app-title">Chess vs Stockfish</h1>
-        <p class="app-desc">You play White. Click a piece to see where it can go, then click a highlighted square to move. The Stockfish engine answers as Black.</p>
+        <h1 class="app-title">Chess vs Jev</h1>
+        <p class="app-desc">Play a full game of chess against Jev, TypeSafe's System One model. On each turn Jev is shown the board and every legal move, and it plays the one it ranks best. Click a piece, then click where it should go.</p>
     </header>
 
     <main class="game">
         <div class="board-wrap">
-            <div class="chessboard" id="chessboard"></div>
+            <div id="board"></div>
+            <div id="banner" hidden><div id="banner-text"></div></div>
         </div>
 
         <div class="side">
             <section class="group">
-                <div class="mono">Turn</div>
-                <div class="status" id="status">White's turn</div>
+                <div class="mono">Status</div>
+                <div id="status"></div>
             </section>
 
             <section class="group">
                 <div class="mono">Game</div>
                 <div class="controls">
-                    <button id="undoBtn" class="btn" disabled>Undo move</button>
-                    <button id="resetBtn" class="btn">Reset board</button>
-                    <button id="fenBtn" class="btn">Copy FEN</button>
+                    <button class="btn" onclick="newGame('white')">New game as White</button>
+                    <button class="btn" onclick="newGame('black')">New game as Black</button>
+                    <button class="btn" id="undo" onclick="undo()">Undo</button>
+                    <button class="btn" id="redo" onclick="redo()">Redo</button>
+                    <button class="btn" id="copy" onclick="copyFen()">Copy FEN</button>
                 </div>
-                <p class="hint">Undo takes back your last move and the engine's reply. Copy FEN puts the current position on your clipboard.</p>
-                <p class="hint">To start from any position, add it to the link: <code>?fen=…</code></p>
+                <p class="hint">Undo takes back your last move and Jev's reply. Copy FEN puts the current position on your clipboard.</p>
+            </section>
+
+            <section class="group">
+                <div class="mono">Moves</div>
+                <div id="moves"></div>
             </section>
         </div>
     </main>
 
-    <div style="display: none;">
-        <h3>Current FEN:</h3>
-        <input type="text" id="fenDisplay" style="width: 480px;" readonly>
-    </div>
-    <div style="display: none;">
-        <h3>Move History:</h3>
-        <div class="history" id="moveHistory"></div>
-    </div>
+<script>
+// Backend: ~/chessjev on serveraws (service chessjev), full chess rules via python-chess.
+const API = 'https://chess.amirabedi.duckdns.org';
+const SVG_NS = 'http://www.w3.org/2000/svg';
+const FILES = 'abcdefgh';
 
-    <script>
-        document.addEventListener('DOMContentLoaded', function() {
-            const chessboard = document.getElementById('chessboard');
-            const fenDisplay = document.getElementById('fenDisplay');
-            const moveHistory = document.getElementById('moveHistory');
-            const undoBtn = document.getElementById('undoBtn');
-            const resetBtn = document.getElementById('resetBtn');
-            const fenBtn = document.getElementById('fenBtn');
-            const status = document.getElementById('status');
-            
-            let board = [];
-            let selectedSquare = null;
-            let possibleMoves = [];
-            let moveStack = [];
-            let currentFen = '';
-            let history = [];
-            let isUserTurn = true;
-            let currentColor = 'w'; // 'w' for white, 'b' for black
+let playerColor = 'white';
+let moves = [];        // UCI moves since the start position
+let redoStack = [];    // moves taken back with Undo, most recent last
+let pos = null;        // latest position from the server
+let selected = null;   // square of the piece you picked up
+let promotion = null;  // the four promotion moves, while you choose a piece
+let busy = false;      // waiting for Jev
+let note = '';         // last error, if any
+let epoch = 0;         // bumped on every sync so replies for an abandoned position are ignored
 
-            // Initialize the board
-            function initBoard() {
-                const urlParams = new URLSearchParams(window.location.search);
-                const fenParam = urlParams.get('fen');
-                
-                if (fenParam) {
-                    currentFen = fenParam;
-                    const parts = currentFen.split(' ');
-                    currentColor = parts[1] || 'w';
-                } else {
-                    currentFen = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
-                    currentColor = 'w';
-                }
-                
-                isUserTurn = currentColor === 'w';
-                updateStatus();
-                updateBoardFromFen(currentFen);
-                updateFenDisplay();
-                renderBoard();
-            }
+const $ = id => document.getElementById(id);
+const isPlayerMove = i => (i % 2 === 0) === (playerColor === 'white');
 
-            // Update status display
-            function updateStatus() {
-                status.textContent = currentColor === 'w' ? "White's turn" : "Black's turn";
-            }
+async function post(path) {
+  // No Content-Type header: the body goes as text/plain, so the browser skips the CORS preflight.
+  const res = await fetch(API + path, { method: 'POST', body: JSON.stringify({ moves }) });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+  return data;
+}
 
-            // Update board state from FEN
-            function updateBoardFromFen(fen) {
-                board = Array(8).fill().map(() => Array(8).fill(null));
-                const parts = fen.split(' ');
-                const position = parts[0];
-                
-                let row = 0;
-                let col = 0;
-                
-                for (const char of position) {
-                    if (char === '/') {
-                        row++;
-                        col = 0;
-                    } else if (isNaN(char)) {
-                        board[row][col] = char;
-                        col++;
-                    } else {
-                        col += parseInt(char, 10);
-                    }
-                }
-            }
+// Load the position for `moves`; if it is Jev's turn, get Jev's move.
+async function sync() {
+  const e = ++epoch;
+  selected = promotion = null;
+  busy = false;
+  try {
+    const p = await post('/api/position');
+    if (e !== epoch) return;
+    pos = p;
+    render();
+    if (pos.over || pos.turn === playerColor) return;
+    busy = true;
+    render();
+    const r = await post('/api/jev-move');
+    if (e !== epoch) return;
+    moves.push(r.move);
+    pos = r;
+    note = '';
+  } catch (err) {
+    if (e !== epoch) return;
+    note = 'Error: ' + err.message;
+  }
+  busy = false;
+  render();
+}
 
-            // Generate FEN from board state
-            function generateFen() {
-                let fen = '';
-                let emptyCount = 0;
-                
-                for (let row = 0; row < 8; row++) {
-                    emptyCount = 0;
-                    
-                    for (let col = 0; col < 8; col++) {
-                        if (board[row][col] === null) {
-                            emptyCount++;
-                        } else {
-                            if (emptyCount > 0) {
-                                fen += emptyCount;
-                                emptyCount = 0;
-                            }
-                            fen += board[row][col];
-                        }
-                    }
-                    
-                    if (emptyCount > 0) {
-                        fen += emptyCount;
-                    }
-                    
-                    if (row < 7) {
-                        fen += '/';
-                    }
-                }
-                
-                // Add other FEN parts (turn, castling, en passant, halfmove, fullmove)
-                const parts = currentFen.split(' ');
-                fen += ' ' + currentColor;
-                
-                // Preserve castling rights, en passant, etc.
-                if (parts.length > 2) {
-                    fen += ' ' + parts[2]; // castling
-                    fen += ' ' + (parts.length > 3 ? parts[3] : '-'); // en passant
-                    fen += ' ' + (parts.length > 4 ? parts[4] : '0'); // halfmove
-                    fen += ' ' + (parts.length > 5 ? parts[5] : '1'); // fullmove
-                } else {
-                    fen += ' KQkq - 0 1';
-                }
-                
-                return fen;
-            }
+function newGame(color) {
+  playerColor = color;
+  moves = [];
+  redoStack = [];
+  note = '';
+  sync();
+}
 
-            // Update FEN display
-            function updateFenDisplay() {
-                fenDisplay.value = currentFen;
-            }
+function play(uci) {
+  moves.push(uci);
+  redoStack = [];
+  note = '';
+  sync();
+}
 
-            // Render the chessboard
-            function renderBoard() {
-                chessboard.innerHTML = '';
-                
-                for (let row = 0; row < 8; row++) {
-                    for (let col = 0; col < 8; col++) {
-                        const square = document.createElement('div');
-                        square.className = `square ${(row + col) % 2 === 0 ? 'light' : 'dark'}`;
-                        square.dataset.row = row;
-                        square.dataset.col = col;
-                        
-                        if (board[row][col]) {
-                            square.textContent = getPieceSymbol(board[row][col]);
-                            square.classList.add(board[row][col] === board[row][col].toUpperCase() ? 'piece-w' : 'piece-b');
-                        }
-                        
-                        // Highlight selected square
-                        if (selectedSquare && selectedSquare.row === row && selectedSquare.col === col) {
-                            square.classList.add('selected');
-                        }
-                        
-                        // Highlight possible moves
-                        if (possibleMoves.some(move => move.row === row && move.col === col)) {
-                            square.classList.add('possible-move');
-                        }
-                        
-                        square.addEventListener('click', () => handleSquareClick(row, col));
-                        chessboard.appendChild(square);
-                    }
-                }
-            }
+// Take back your last move (and Jev's reply to it, if any).
+function undo() {
+  if (busy || !moves.some((_, i) => isPlayerMove(i))) return;
+  if (!isPlayerMove(moves.length - 1)) redoStack.push(moves.pop());
+  redoStack.push(moves.pop());
+  note = '';
+  sync();
+}
 
-            // Get Unicode symbol for piece: the solid glyph for both sides, colored by
-            // .piece-w / .piece-b. ︎ stops iOS drawing the pawn as an emoji.
-            function getPieceSymbol(piece) {
-                const symbols = {
-                    'p': '♟', 'n': '♞', 'b': '♝', 'r': '♜', 'q': '♛', 'k': '♚'
-                };
-                return symbols[piece.toLowerCase()] + '︎';
-            }
+function redo() {
+  if (busy || !redoStack.length) return;
+  moves.push(redoStack.pop());
+  if (redoStack.length && !isPlayerMove(moves.length)) moves.push(redoStack.pop());
+  note = '';
+  sync();
+}
 
-            // Handle square click
-            function handleSquareClick(row, col) {
-                if (!isUserTurn) return;
-                
-                const piece = board[row][col];
-                
-                // If no square is selected and the clicked square has a piece of the current turn's color
-                if (!selectedSquare && piece && isCurrentColorPiece(piece)) {
-                    selectedSquare = { row, col };
-                    possibleMoves = getPossibleMoves(row, col);
-                    renderBoard();
-                }
-                // If a square is already selected
-                else if (selectedSquare) {
-                    // If clicking on the same square, deselect it
-                    if (selectedSquare.row === row && selectedSquare.col === col) {
-                        selectedSquare = null;
-                        possibleMoves = [];
-                        renderBoard();
-                    }
-                    // If clicking on a possible move square, make the move
-                    else if (possibleMoves.some(move => move.row === row && move.col === col)) {
-                        makeMove(selectedSquare.row, selectedSquare.col, row, col);
-                    }
-                    // If clicking on another piece of the same color, select that piece instead
-                    else if (piece && isCurrentColorPiece(piece)) {
-                        selectedSquare = { row, col };
-                        possibleMoves = getPossibleMoves(row, col);
-                        renderBoard();
-                    }
-                }
-            }
+function copyFen() {
+  if (!pos) return;
+  navigator.clipboard.writeText(pos.fen).then(() => {
+    $('copy').textContent = 'Copied';
+    setTimeout(() => { $('copy').textContent = 'Copy FEN'; }, 1500);
+  }).catch(() => {});
+}
 
-            // Check if piece belongs to the current player
-            function isCurrentColorPiece(piece) {
-                return (currentColor === 'w' && piece === piece.toUpperCase()) ||
-                       (currentColor === 'b' && piece === piece.toLowerCase());
-            }
+function clickSquare(sq) {
+  if (busy || pos.over || pos.turn !== playerColor) return;
+  promotion = null;
+  if (selected) {
+    const picks = pos.legal.filter(m => m.slice(0, 4) === selected + sq);
+    if (picks.length === 1) return play(picks[0]);
+    if (picks.length > 1) { promotion = picks; return render(); }
+  }
+  selected = sq !== selected && pos.legal.some(m => m.startsWith(sq)) ? sq : null;
+  render();
+}
 
-            // Get possible moves (simplified for demo)
-            function getPossibleMoves(row, col) {
-                const piece = board[row][col];
-                if (!piece) return [];
-                
-                const moves = [];
-                const directions = [];
-                
-                // Simplified movement rules for demo
-                switch (piece.toLowerCase()) {
-                    case 'p': // Pawn
-                        const forward = piece === 'P' ? -1 : 1;
-                        // Forward move
-                        if (isValidSquare(row + forward, col) && !board[row + forward][col]) {
-                            moves.push({ row: row + forward, col });
-                            // Double move from starting position
-                            const startRow = piece === 'P' ? 6 : 1;
-                            if (row === startRow && !board[row + 2 * forward][col] && !board[row + forward][col]) {
-                                moves.push({ row: row + 2 * forward, col });
-                            }
-                        }
-                        // Captures
-                        for (const captureCol of [col - 1, col + 1]) {
-                            if (isValidSquare(row + forward, captureCol) && 
-                                board[row + forward][captureCol] && 
-                                isOpponentPiece(piece, board[row + forward][captureCol])) {
-                                moves.push({ row: row + forward, col: captureCol });
-                            }
-                        }
-                        break;
-                    case 'n': // Knight
-                        const knightMoves = [
-                            { row: row - 2, col: col - 1 }, { row: row - 2, col: col + 1 },
-                            { row: row - 1, col: col - 2 }, { row: row - 1, col: col + 2 },
-                            { row: row + 1, col: col - 2 }, { row: row + 1, col: col + 2 },
-                            { row: row + 2, col: col - 1 }, { row: row + 2, col: col + 1 }
-                        ];
-                        for (const move of knightMoves) {
-                            if (isValidSquare(move.row, move.col) && 
-                                (!board[move.row][move.col] || isOpponentPiece(piece, board[move.row][move.col]))) {
-                                moves.push(move);
-                            }
-                        }
-                        break;
-                    case 'b': // Bishop
-                        directions.push(...[
-                            { dr: -1, dc: -1 }, { dr: -1, dc: 1 },
-                            { dr: 1, dc: -1 }, { dr: 1, dc: 1 }
-                        ]);
-                        break;
-                    case 'r': // Rook
-                        directions.push(...[
-                            { dr: -1, dc: 0 }, { dr: 1, dc: 0 },
-                            { dr: 0, dc: -1 }, { dr: 0, dc: 1 }
-                        ]);
-                        break;
-                    case 'q': // Queen
-                        directions.push(...[
-                            { dr: -1, dc: -1 }, { dr: -1, dc: 1 },
-                            { dr: 1, dc: -1 }, { dr: 1, dc: 1 },
-                            { dr: -1, dc: 0 }, { dr: 1, dc: 0 },
-                            { dr: 0, dc: -1 }, { dr: 0, dc: 1 }
-                        ]);
-                        break;
-                    case 'k': // King
-                        for (let dr = -1; dr <= 1; dr++) {
-                            for (let dc = -1; dc <= 1; dc++) {
-                                if (dr === 0 && dc === 0) continue;
-                                const newRow = row + dr;
-                                const newCol = col + dc;
-                                if (isValidSquare(newRow, newCol) && 
-                                    (!board[newRow][newCol] || isOpponentPiece(piece, board[newRow][newCol]))) {
-                                    moves.push({ row: newRow, col: newCol });
-                                }
-                            }
-                        }
-                        break;
-                }
-                
-                // Handle sliding pieces (bishop, rook, queen)
-                for (const dir of directions) {
-                    let newRow = row + dir.dr;
-                    let newCol = col + dir.dc;
-                    
-                    while (isValidSquare(newRow, newCol)) {
-                        if (!board[newRow][newCol]) {
-                            moves.push({ row: newRow, col: newCol });
-                        } else {
-                            if (isOpponentPiece(piece, board[newRow][newCol])) {
-                                moves.push({ row: newRow, col: newCol });
-                            }
-                            break;
-                        }
-                        
-                        newRow += dir.dr;
-                        newCol += dir.dc;
-                    }
-                }
-                
-                return moves;
-            }
+function parseFen(fen) {
+  const squares = {};
+  fen.split(' ')[0].split('/').forEach((row, i) => {
+    let f = 0;
+    for (const ch of row) {
+      if (ch >= '1' && ch <= '8') f += Number(ch);
+      else squares[FILES[f++] + (8 - i)] = ch;
+    }
+  });
+  return squares;
+}
 
-            // Check if square is valid
-            function isValidSquare(row, col) {
-                return row >= 0 && row < 8 && col >= 0 && col < 8;
-            }
+function pieceEl(ch) {
+  const svg = document.createElementNS(SVG_NS, 'svg');
+  svg.setAttribute('class', 'piece ' + (ch === ch.toUpperCase() ? 'w' : 'b'));
+  svg.setAttribute('viewBox', '0 0 45 45');
+  const use = document.createElementNS(SVG_NS, 'use');
+  use.setAttribute('href', '#p-' + ch.toLowerCase());
+  svg.append(use);
+  return svg;
+}
 
-            // Check if piece is opponent's
-            function isOpponentPiece(piece, targetPiece) {
-                return (piece === piece.toLowerCase() && targetPiece === targetPiece.toUpperCase()) ||
-                       (piece === piece.toUpperCase() && targetPiece === targetPiece.toLowerCase());
-            }
+function gameOverText() {
+  if (pos.reason === 'checkmate') return pos.winner === playerColor ? 'Checkmate, you win!' : 'Checkmate, Jev wins.';
+  return `Draw by ${pos.reason.replace(/_/g, ' ')}.`;
+}
 
-            // Make a move
-            function makeMove(fromRow, fromCol, toRow, toCol) {
-                // Save current state to history
-                const fromNotation = `${String.fromCharCode(97 + fromCol)}${8 - fromRow}`;
-                const toNotation = `${String.fromCharCode(97 + toCol)}${8 - toRow}`;
-                const moveNotation = `${fromNotation}-${toNotation}`;
-                
-                moveStack.push({
-                    fen: currentFen,
-                    move: moveNotation,
-                    color: currentColor
-                });
-                undoBtn.disabled = false;
-                
-                // Make the move
-                const piece = board[fromRow][fromCol];
-                board[fromRow][fromCol] = null;
-                board[toRow][toCol] = piece;
-                
-                // Simple pawn promotion for demo
-                if ((piece === 'P' && toRow === 0) || (piece === 'p' && toRow === 7)) {
-                    board[toRow][toCol] = piece === 'P' ? 'Q' : 'q';
-                }
-                
-                // Switch turns
-                currentColor = currentColor === 'w' ? 'b' : 'w';
-                isUserTurn = !isUserTurn;
-                
-                // Update FEN
-                currentFen = generateFen();
-                
-                // Update UI
-                selectedSquare = null;
-                possibleMoves = [];
-                updateStatus();
-                updateFenDisplay();
-                renderBoard();
-                
-                // Add to history
-                addToHistory(moveNotation);
-                
-                // If it's now the computer's turn, make a move
-                if (!isUserTurn) {
-                    setTimeout(makeComputerMove, 500);
-                }
-            }
+function statusText() {
+  if (pos.over) return gameOverText();
+  if (busy) return 'Jev is thinking…';
+  if (pos.turn !== playerColor) return note;
+  const turn = pos.check ? 'Check! Your move.' : 'Your move.';
+  return note ? `${note}. ${turn}` : turn;
+}
 
-            // Make computer move using Stockfish v2 API
-            function makeComputerMove() {
-                undoBtn.disabled = true;
-                fetch(`https://stockfish.online/api/s/v2.php?fen=${encodeURIComponent(currentFen)}&depth=12`, {
-                    method: 'GET',
-                })
-                .then(response => response.json())
-                .then(data => {
-                    if (data.success && data.bestmove) {
-                        // Parse response like "bestmove b1c3 ponder h7h6"
-                        const match_promote = data.bestmove.match(/bestmove (\w{4})(\w{1})/);
-                        const match_move = data.bestmove.match(/bestmove (\w{4})/);
-                        if (match_promote && match_promote[1] && match_promote[2]) {
-                            const bestMove = match_promote[1];
-                            const fromCol = bestMove.charCodeAt(0) - 97;
-                            const fromRow = 8 - parseInt(bestMove.charAt(1));
-                            const toCol = bestMove.charCodeAt(2) - 97;
-                            const toRow = 8 - parseInt(bestMove.charAt(3));
-                            
-                            makeMove(fromRow, fromCol, toRow, toCol);
-                            board[toRow][toCol] = match_promote[2];
-                            renderBoard();
-                            return;
-                        } else if (match_move && match_move[1]) {
-                            const bestMove = match_move[1];
-                            const fromCol = bestMove.charCodeAt(0) - 97;
-                            const fromRow = 8 - parseInt(bestMove.charAt(1));
-                            const toCol = bestMove.charCodeAt(2) - 97;
-                            const toRow = 8 - parseInt(bestMove.charAt(3));
-                            
-                            makeMove(fromRow, fromCol, toRow, toCol);
-                            return;
-                        }
-                    }
-                })
-                .catch(error => {
-                    console.error('Error fetching computer move:', error);
-                    // Fallback to random move if API fails
-                    makeRandomMove();
-                });
-                undoBtn.disabled = false;
-            }
+function coord(kind, text) {
+  const s = document.createElement('span');
+  s.className = 'coord ' + kind;
+  s.textContent = text;
+  return s;
+}
 
-            // Fallback: Make a random move (if API fails)
-            function makeRandomMove() {
-                const pieces = [];
-                const moves = [];
-                
-                // Find all pieces and their possible moves
-                for (let row = 0; row < 8; row++) {
-                    for (let col = 0; col < 8; col++) {
-                        const piece = board[row][col];
-                        if (piece && !isCurrentColorPiece(piece)) {
-                            const pieceMoves = getPossibleMoves(row, col);
-                            if (pieceMoves.length > 0) {
-                                pieces.push({ row, col });
-                                moves.push(pieceMoves);
-                            }
-                        }
-                    }
-                }
-                
-                if (pieces.length > 0) {
-                    const randomPieceIndex = Math.floor(Math.random() * pieces.length);
-                    const from = pieces[randomPieceIndex];
-                    const pieceMoves = moves[randomPieceIndex];
-                    const randomMoveIndex = Math.floor(Math.random() * pieceMoves.length);
-                    const to = pieceMoves[randomMoveIndex];
-                    
-                    makeMove(from.row, from.col, to.row, to.col);
-                } else {
-                    // No moves available (checkmate or stalemate)
-                    isUserTurn = !isUserTurn;
-                    currentColor = currentColor === 'w' ? 'b' : 'w';
-                    updateStatus();
-                }
-            }
+function render() {
+  const status = $('status');
+  if (!pos) { status.textContent = note || 'Connecting…'; return; }
 
-            // Add move to history
-            function addToHistory(move) {
-                const moveElement = document.createElement('div');
-                moveElement.textContent = `${history.length + 1}. ${move}`;
-                moveHistory.appendChild(moveElement);
-                history.push(move);
-                moveHistory.scrollTop = moveHistory.scrollHeight;
-            }
+  const squares = parseFen(pos.fen);
+  const last = moves[moves.length - 1] || '';
+  const targets = selected ? pos.legal.filter(m => m.startsWith(selected)).map(m => m.slice(2, 4)) : [];
+  const king = pos.turn === 'white' ? 'K' : 'k';
+  const inCheck = pos.check ? Object.keys(squares).find(sq => squares[sq] === king) : null;
+  const ranks = playerColor === 'white' ? [8, 7, 6, 5, 4, 3, 2, 1] : [1, 2, 3, 4, 5, 6, 7, 8];
+  const files = playerColor === 'white' ? [...FILES] : [...FILES].reverse();
 
-            // Undo last move
-            function undoLastMove() {
-                if (moveStack.length === 0) return;
-                
-                const lastState = moveStack.pop();
-                currentFen = lastState.fen;
-                currentColor = lastState.color;
-                isUserTurn = currentColor === 'w';
-                
-                updateStatus();
-                updateBoardFromFen(currentFen);
-                updateFenDisplay();
-                renderBoard();
-                
-                // Remove from history
-                if (history.length > 0) {
-                    history.pop();
-                    moveHistory.removeChild(moveHistory.lastChild);
-                }
-                
-                if (moveStack.length === 0) {
-                    undoBtn.disabled = true;
-                }
-            }
+  const board = $('board');
+  board.replaceChildren();
+  for (const r of ranks) {
+    for (const f of files) {
+      const sq = f + r;
+      const piece = squares[sq];
+      const el = document.createElement('div');
+      el.className = 'sq ' + ((FILES.indexOf(f) + r) % 2 ? 'dark' : 'light');
+      if (sq === last.slice(0, 2) || sq === last.slice(2, 4)) el.classList.add('last');
+      if (sq === selected) el.classList.add('sel');
+      if (sq === inCheck) el.classList.add('check');
+      if (targets.includes(sq)) el.classList.add('target', piece ? 'capture' : 'empty');
+      if (piece) el.append(pieceEl(piece));
+      if (f === files[0]) el.append(coord('rank', r));
+      if (r === ranks[7]) el.append(coord('file', f));
+      el.onclick = () => clickSquare(sq);
+      board.append(el);
+    }
+  }
 
-            function undoMove() {
-                if (moveStack.length > 0) {
-                    undoLastMove();
-                }
-                if (moveStack.length > 0) {
-                    undoLastMove();
-                }
-            }
+  status.textContent = statusText();
+  if (promotion) {
+    status.textContent = 'Promote to:';
+    for (const uci of promotion) {
+      const b = document.createElement('button');
+      b.className = 'btn promo';
+      b.append(pieceEl(playerColor === 'white' ? uci[4].toUpperCase() : uci[4]));
+      b.onclick = () => play(uci);
+      status.append(b);
+    }
+  } else if (!busy && !pos.over && pos.turn !== playerColor) {
+    const b = document.createElement('button');
+    b.className = 'btn';
+    b.textContent = 'Retry';
+    b.onclick = () => sync();
+    status.append(b);
+  }
 
-            // Reset board
-            function resetBoard() {
-                const urlParams = new URLSearchParams(window.location.search);
-                const fenParam = urlParams.get('fen');
-                
-                if (fenParam) {
-                    currentFen = fenParam;
-                    const parts = currentFen.split(' ');
-                    currentColor = parts[1] || 'w';
-                } else {
-                    currentFen = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
-                    currentColor = 'w';
-                }
-                
-                isUserTurn = currentColor === 'w';
-                moveStack = [];
-                history = [];
-                moveHistory.innerHTML = '';
-                undoBtn.disabled = true;
-                
-                updateStatus();
-                updateBoardFromFen(currentFen);
-                updateFenDisplay();
-                renderBoard();
-            }
+  $('banner').hidden = !pos.over;
+  $('banner-text').textContent = pos.over ? gameOverText() : '';
+  $('moves').textContent = pos.history || 'No moves yet.';
+  $('undo').disabled = busy || !moves.some((_, i) => isPlayerMove(i));
+  $('redo').disabled = busy || !redoStack.length;
+}
 
-            function exportFen() {
-                const fen = generateFen();
-                fenDisplay.value = fen;
-
-                // Copy to clipboard
-                navigator.clipboard.writeText(fen)
-                    .then(() => {
-                        console.log('FEN copied to clipboard:', fen);
-                    })
-                    .catch(err => {
-                        console.error('Failed to copy FEN:', err);
-                    });
-            }
-
-            // Event listeners
-            undoBtn.addEventListener('click', undoMove);
-            resetBtn.addEventListener('click', resetBoard);
-            fenBtn.addEventListener('click', exportFen);
-
-            // Initialize the game
-            initBoard();
-        });
-    </script>
+newGame('white');
+</script>
 </body>
 </html>
