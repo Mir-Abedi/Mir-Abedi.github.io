@@ -3,7 +3,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>2D 2x2x2 Rubik's Cube</title>
+    <title>2D Rubik's Cube · Amirhossein Abedi</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Fraunces:opsz,wght@9..144,400;9..144,600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../styles.css">
     <link rel="stylesheet" href="styles.css">
     <script>
 document.onkeydown = function (e) {
@@ -279,59 +283,93 @@ function render() {
 }
 
 function num_to_color(i){
-    if (i == 1) return "white";
-    if (i == 2) return "green";
-    if (i == 3) return "orange";
-    if (i == 4) return "blue";
-    if (i == 5) return "red";
-    if (i == 6) return "yellow";
-    return "black";
+    // Initial face colors in styles.css must match these
+    if (i == 1) return "#f5f5f0";
+    if (i == 2) return "#16a34a";
+    if (i == 3) return "#f97316";
+    if (i == 4) return "#2563eb";
+    if (i == 5) return "#dc2626";
+    if (i == 6) return "#facc15";
+    return "#111827";
 }
     </script> 
 </head>
 <body>
-    <div class="cube">
-        <!-- Front face -->
-        <div class="face front">
-            <div class="cell" id="f0"></div>
-            <div class="cell" id="f1"></div>
-            <div class="cell" id="f2"></div>
-            <div class="cell" id="f3"></div>
+    <header class="app-header">
+        <a class="app-back" href="../">← Amirhossein Abedi</a>
+        <h1 class="app-title">2D Rubik's Cube</h1>
+        <p class="app-desc">A 2×2×2 cube seen from its top-left-front corner. Twist a row or column with the arrows next to it, turn the whole cube with your arrow keys, or press Solve and watch it solve itself.</p>
+    </header>
+
+    <main class="rubik">
+        <div class="board">
+            <div class="stage">
+                <div class="cube">
+                    <!-- Top face -->
+                    <div class="face top">
+                        <div class="cell" id="t0"></div>
+                        <div class="cell" id="t1"></div>
+                        <div class="cell" id="t2"></div>
+                        <div class="cell" id="t3"></div>
+                    </div>
+                    <!-- Left face -->
+                    <div class="face left">
+                        <div class="cell" id="l0"></div>
+                        <div class="cell" id="l1"></div>
+                        <div class="cell" id="l2"></div>
+                        <div class="cell" id="l3"></div>
+                    </div>
+                    <!-- Front face -->
+                    <div class="face front">
+                        <div class="cell" id="f0"></div>
+                        <div class="cell" id="f1"></div>
+                        <div class="cell" id="f2"></div>
+                        <div class="cell" id="f3"></div>
+                    </div>
+                </div>
+
+                <!-- Row twists (top row: b1/b3, bottom row: b2/b4) -->
+                <button id="b1" class="btn arrow" onclick="row_left_clicked(1)" aria-label="Turn top row left">←</button>
+                <button id="b3" class="btn arrow" onclick="row_right_clicked(1)" aria-label="Turn top row right">→</button>
+                <button id="b2" class="btn arrow" onclick="row_left_clicked(2)" aria-label="Turn bottom row left">←</button>
+                <button id="b4" class="btn arrow" onclick="row_right_clicked(2)" aria-label="Turn bottom row right">→</button>
+
+                <!-- Column twists (left column: b7/b5, right column: b8/b6) -->
+                <button id="b7" class="btn arrow" onclick="col_up_clicked(1)" aria-label="Turn left column up">↑</button>
+                <button id="b5" class="btn arrow" onclick="col_down_clicked(1)" aria-label="Turn left column down">↓</button>
+                <button id="b8" class="btn arrow" onclick="col_up_clicked(2)" aria-label="Turn right column up">↑</button>
+                <button id="b6" class="btn arrow" onclick="col_down_clicked(2)" aria-label="Turn right column down">↓</button>
+            </div>
         </div>
-        <!-- Top face -->
-        <div class="face top">
-            <div class="cell" id="t0"></div>
-            <div class="cell" id="t1"></div>
-            <div class="cell" id="t2"></div>
-            <div class="cell" id="t3"></div>
+
+        <div class="panel">
+            <section class="group">
+                <div class="mono">Rotate the whole cube</div>
+                <div class="dpad">
+                    <button id="b11" class="btn" onclick="up_clicked()" aria-label="Rotate cube up">↑</button>
+                    <button id="b9" class="btn" onclick="left_clicked()" aria-label="Rotate cube left">←</button>
+                    <button id="b10" class="btn" onclick="right_clicked()" aria-label="Rotate cube right">→</button>
+                    <button id="b12" class="btn" onclick="down_clicked()" aria-label="Rotate cube down">↓</button>
+                </div>
+                <p class="hint">Your keyboard's arrow keys do the same.</p>
+            </section>
+
+            <section class="group">
+                <div class="mono">Solver</div>
+                <button class="btn primary solve" onclick="solve_clicked()">Solve</button>
+                <p class="hint">The server finds a solution, then plays it back one move at a time. The button for each move lights up as it runs.</p>
+            </section>
+
+            <section class="group">
+                <div class="mono">Save &amp; load</div>
+                <input id="un" class="name" placeholder="Username" aria-label="Username">
+                <div class="pair">
+                    <button class="btn" onclick="load_clicked()">Load</button>
+                    <button class="btn" onclick="save_clicked()">Save</button>
+                </div>
+                <p class="hint">Your cube is saved under this name so you can come back to it.</p>
+            </section>
         </div>
-        <!-- Left face -->
-        <div class="face left">
-            <div class="cell" id="l0"></div>
-            <div class="cell" id="l1"></div>
-            <div class="cell" id="l2"></div>
-            <div class="cell" id="l3"></div>
-        </div>
-    </div>
-
-    <button id="b9" class="button toleft" onclick="left_clicked()">left</button>
-    <button id="b10" class="button toright" onclick="right_clicked()">right</button>
-    <button id="b11" class="button toup" onclick="up_clicked()">up</button>
-    <button id="b12" class="button todown" onclick="down_clicked()">down</button>
-
-    <button id="b5" class="button arrow down" onclick="col_down_clicked(1)"><img src="assets/arrow.png" width="30px" height="30px"></button>
-    <button id="b6" class="button arrow down" onclick="col_down_clicked(2)"><img src="assets/arrow.png" width="30px" height="30px"></button>
-    <button id="b7" class="button arrow up"  onclick="col_up_clicked(1)"><img src="assets/arrow.png" width="30px" height="30px"></button>
-    <button id="b8" class="button arrow up" onclick="col_up_clicked(2)"><img src="assets/arrow.png" width="30px" height="30px"></button>
-    <button id="b3" class="button arrow right arrowright1" onclick="row_right_clicked(1)"><img src="assets/arrow.png" width="30px" height="30px"></button>
-    <button id="b4" class="button arrow right arrowright2" onclick="row_right_clicked(2)"><img src="assets/arrow.png" width="30px" height="30px"></button>
-    <button id="b1" class="button arrow arrowleft1" onclick="row_left_clicked(1)"><img src="assets/arrow.png" width="30px" height="30px"></button>
-    <button id="b2" class="button arrow arrowleft2" onclick="row_left_clicked(2)"><img src="assets/arrow.png" width="30px" height="30px"></button>
-
-
-    <input id="un" class="name" placeholder="username">
-    <button class="button load" onclick="load_clicked()">load</button>
-    <button class="button save" onclick="save_clicked()">save</button>
-    <button class="button solve" onclick="solve_clicked()">solve</button>
+    </main>
 </body>
 </html>

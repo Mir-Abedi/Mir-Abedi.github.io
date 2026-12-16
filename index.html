@@ -1,211 +1,139 @@
 <!DOCTYPE html>
-<html lang="en", id="wholebody", onclick="clicked()">
+<html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Amirhossein Abedi - Personal Website</title>
-    <link rel="stylesheet" type="text/css" href="styles.css" />
-    <script>
-var lang = {
-    "html": "100%",
-    "css": "100%",
-    "javascript": "80%",
-    "php": "100%",
-    "angular": "100%"
-  };
-  
-  var multiply = 4;
-  
-  $.each( lang, function( language, pourcent) {
-  
-    var delay = 700;
-    
-    setTimeout(function() {
-      $('#'+language+'-pourcent').html(pourcent);
-    },delay*multiply);
-    
-    multiply++;
-  
-  });
-
-  
-  function clicked() {
-  console.log('clicked');
-  document.body.style.background = "white";
-  document.getElementById("wholebody").style.background = "white";
-  for (let i = 0; i < 5; i++) {
-  document.getElementById("skill" + (i + 1)).style.color = "black";
-  } 
-  document.getElementById("skillsSection1").style.display = "none";
-  document.getElementById("profile1").style.display = "none";
-  document.getElementById("about").style.display = "initial";
-  document.getElementById("experience").style.display = "initial";
-  document.getElementById("skills").style.display = "initial";
-  
-}
-</script>
-
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Amirhossein Abedi</title>
+  <meta name="description" content="Amirhossein Abedi: M.Sc. student in Computer Science at Saarland University and research assistant at the Max Planck Institute for Informatics.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Fraunces:opsz,wght@9..144,400;9..144,600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-    <header>
-        <h1>Amirhossein Abedi</h1>
-        <br>
-        <nav>
-            <ul>
-                <li><a href="#about">About</a></li>
-                <li><a href="#experience">Experience</a></li>
-                <li><a href="#skills">Skills</a></li>
-                <li><a href="Amirhossein Abedi.pdf">CV</a></li>
-                <li><a href="/2d-rubiks/">2D 2x2 Rubik</a></li>
-            </ul>
-        </nav>
-    </header>
-    <section id="about", style="display: none;">
-        <div class="container">
-            <h2>About Me</h2>
-            <br>
-            <br>
-            <div class="profile">
-                <img src="amir.jpg" alt="Amirhossein (Me)">
-                <div class="personal-info">
-                    <p>Hi, </p>
-                    <p>My name is Amirhossein Abedi and I'm a software engineering student. I'm currently exploring machine learning.</p>
-                </div>
+  <main class="home">
+    <aside>
+      <div class="mono">Saarbrücken, Germany</div>
+      <h1>Amirhossein<br>Abedi</h1>
+      <figure class="photo-wrap" tabindex="0">
+        <img class="photo" src="photo.jpg" alt="Portrait of Amirhossein Abedi">
+        <img class="photo photo-ai" src="photo-ai.png" alt="AI-generated replication of Amirhossein Abedi">
+        <figcaption>AI replication of me</figcaption>
+      </figure>
+      <p class="bio">
+        I'm an M.Sc. student in Computer Science at <a href="https://www.uni-saarland.de/en/">Saarland University</a>
+        and a research assistant at the <a href="https://www.mpi-inf.mpg.de/">Max Planck Institute for Informatics</a>,
+        where I build LLM-driven systems that discover faster graph algorithms.
+        I'm a recipient of the Zuse School <b>ELIZA</b> scholarship for research in the foundations of machine learning and AI.
+        Before Saarbrücken, I studied Computer Engineering at Sharif University of Technology.
+      </p>
+      <nav class="links" aria-label="Contact and profiles">
+        <a href="mailto:amab00006@stud.uni-saarland.de">Email</a>
+        <a href="cv.pdf">CV</a>
+        <a href="https://github.com/Mir-Abedi">GitHub</a>
+        <a href="https://www.linkedin.com/in/amirhossein-abedii/">LinkedIn</a>
+      </nav>
+    </aside>
+
+    <div>
+      <section>
+        <div class="mono">01 — Publications</div>
+        <div class="row">
+          <span class="when">2026</span>
+          <span><b>MetaHarness Adaptation for Evolving Faster Graph Algorithms</b>
+            <span class="sub">NeurIPS 2026 Meta-Agents Workshop · Poster</span>
+            <span class="sub">A harness framework that uses LLMs to optimize the runtime of graph algorithms.</span></span>
+        </div>
+        <div class="row">
+          <span class="when">—</span>
+          <span><b>Multimodal Fusion and Osteoporosis Progression Risk Stratification</b>
+            <span class="sub">Manuscript</span>
+            <span class="sub">Fusing clinical data and X-ray images to predict osteoporosis progression, compared against unimodal models and explained with SHAP.</span></span>
+        </div>
+      </section>
+
+      <section>
+        <div class="mono">02 — Experience</div>
+        <div class="row">
+          <span class="when">2026–now</span>
+          <span><b>Research Assistant</b> · Max Planck Institute for Informatics
+            <span class="sub">LLM-based frameworks for automatic heuristic discovery and code optimization, with a focus on graph algorithms.</span></span>
+        </div>
+        <div class="row">
+          <span class="when">2024–26</span>
+          <span><b>Software Engineer</b> · Yektanet
+            <span class="sub">Core backend microservices with Django, PostgreSQL, Kubernetes and Redis.</span></span>
+        </div>
+        <div class="row">
+          <span class="when">2022–23</span>
+          <span><b>Research Assistant</b> · Sharif University of Technology
+            <span class="sub">Combining deep learning with epidemiological models to study misinformation spread and fake-news detection.</span></span>
+        </div>
+      </section>
+
+      <section>
+        <div class="mono">03 — Education</div>
+        <div class="row">
+          <span class="when">2026–now</span>
+          <span><b>M.Sc. Computer Science</b> · Saarland University
+            <span class="sub">Theoretical computer science · GPA 1.0</span></span>
+        </div>
+        <div class="row">
+          <span class="when">2020–25</span>
+          <span><b>B.Sc. Computer Engineering</b> · Sharif University of Technology
+            <span class="sub">GPA 18.38/20 · Ranked 13th in Iran's national university entrance exam</span></span>
+        </div>
+      </section>
+
+      <section>
+        <div class="mono">04 — Teaching &amp; Service</div>
+        <div class="row">
+          <span class="when">2026</span>
+          <span><b>Reviewer</b> · NeurIPS 2026 Meta-Agents Workshop</span>
+        </div>
+        <div class="row">
+          <span class="when">2022–25</span>
+          <span><b>Teaching Assistant</b> · Sharif University of Technology
+            <span class="sub">Linear Algebra, Probability &amp; Statistics, Algorithms &amp; Data Structures, Machine Learning, Stochastic Processes</span></span>
+        </div>
+      </section>
+
+      <section>
+        <div class="mono">05 — Projects</div>
+        <div class="cards">
+          <a class="card" href="2d-rubiks/">
+            <div class="thumb" style="background:#c2410c">
+              <div class="mini-cube"><i style="background:#facc15"></i><i style="background:#f5f5f0"></i><i style="background:#16a34a"></i><i style="background:#2563eb"></i></div>
             </div>
+            <div class="body">
+              <h3>2D Rubik's Cube <span>↗</span></h3>
+              <p>A 2×2×2 cube you can turn in the browser. Twist rows and columns, save your progress, or let the solver finish it move by move.</p>
+              <div class="tags">JavaScript · Apps Script</div>
+            </div>
+          </a>
+          <a class="card" href="SplitCalculator/">
+            <div class="thumb" style="background:#3f7d5c">
+              <svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 2V22L6 20.5 8 22 10 20.5 12 22 14 20.5 16 22 18 20.5 20 22V2L18 3.5 16 2 14 3.5 12 2 10 3.5 8 2 6 3.5Z"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>
+            </div>
+            <div class="body">
+              <h3>Hangout Bill Splitter <span>↗</span></h3>
+              <p>Split a group bill by who had what: shared dishes, tax, and a warning when the numbers don't add up.</p>
+              <div class="tags">JavaScript · Tailwind</div>
+            </div>
+          </a>
+          <a class="card" href="chess/">
+            <div class="thumb" style="background:#2b4acb"><span class="glyph">♞&#xFE0E;</span></div>
+            <div class="body">
+              <h3>Chess vs Stockfish <span>↗</span></h3>
+              <p>Play White against the Stockfish engine, undo moves, and open any position straight from a FEN link.</p>
+              <div class="tags">JavaScript · Stockfish API</div>
+            </div>
+          </a>
         </div>
-        <ul class="skills-bar-container", id="skillsSection">
-  
-            <li>
-              <div class="progressbar-title">
-                <h3, id="skill1">python</h3>
-                <span class="percent" id="html-pourcent"></span>
-              </div>
-              <div class="bar-container">
-                <span class="progressbar progressred" id="progress-html"></span>
-              </div>
-            </li>
-            <li>
-              <div class="progressbar-title">
-                <h3, id="skill2">Java</h3>
-                <span class="percent" id="css-pourcent"></span>
-              </div>
-              <div class="bar-container">
-                <span class="progressbar progressblue" id="progress-css"></span>
-              </div>
-            </li>
-            
-            <li>
-              <div class="progressbar-title">
-                <h3, id="skill3">R</h3>
-                <span class="percent" id="javascript-pourcent"></span>
-              </div>
-              <div class="bar-container">
-                <span class="progressbar progresspurple" id="progress-javascript"></span>
-              </div>
-            </li>
-            
-            <li>
-              <div class="progressbar-title">
-                <h3, id="skill4">Team work</h3>
-                <span class="percent" id="php-pourcent"></span>
-              </div>
-              <div class="bar-container">
-                <span class="progressbar progressorange" id="progress-php"></span>
-              </div>
-            </li>
-            
-            <li>
-              <div class="progressbar-title">
-                <h3, id="skill5">Hard-working</h3>
-                <span class="percent" id="angular-pourcent"></span>
-              </div>
-              <div class="bar-container">
-                <span class="progressbar progressgreen" id="progress-angular"></span>
-              </div>
-            </li>
-            
-          </ul>
-    </section>
+      </section>
+    </div>
+  </main>
 
-    <section id="experience", style="display: none;">
-        <div class="container">
-            <h2>Experience & Interests</h2>
-            <br>
-            <p>I'm a bachelor student at Sharif University of Technology. I started to grow interest in machine learning, having passed many courses in this area.</p>
-            
-
-            
-            <p>I began pursuing machine learning to build models and automate tasks which are even hard for humans.</p>
-        </div>
-    </section>
-    <section id="skills", style="display: none;">
-        <div class="container">
-            <h2>Skills</h2>
-            <br>
-            <p>I am fluent in English. I am also fluent in high-level languages such as python. I am also a fast-learner and can learn any skill quick.</p>
-            <br>
-            <p>Also my sense of humor makes working with me less boring.</p>
-        </div>
-    </section>
-
-    <ul class="skills-bar-container1", id="skillsSection1">
-  
-      <li>
-        <div class="progressbar-title">
-          <h3, id="skill1">python</h3>
-          <span class="percent" id="html-pourcent"></span>
-        </div>
-        <div class="bar-container">
-          <span class="progressbar progressred" id="progress-html"></span>
-        </div>
-      </li>
-      <li>
-        <div class="progressbar-title">
-          <h3, id="skill2">Java</h3>
-          <span class="percent" id="css-pourcent"></span>
-        </div>
-        <div class="bar-container">
-          <span class="progressbar progressblue" id="progress-css"></span>
-        </div>
-      </li>
-      
-      <li>
-        <div class="progressbar-title">
-          <h3, id="skill3">R</h3>
-          <span class="percent" id="javascript-pourcent"></span>
-        </div>
-        <div class="bar-container">
-          <span class="progressbar progresspurple" id="progress-javascript"></span>
-        </div>
-      </li>
-      
-      <li>
-        <div class="progressbar-title">
-          <h3, id="skill4">Team work</h3>
-          <span class="percent" id="php-pourcent"></span>
-        </div>
-        <div class="bar-container">
-          <span class="progressbar progressorange" id="progress-php"></span>
-        </div>
-      </li>
-      
-      <li>
-        <div class="progressbar-title">
-          <h3, id="skill5">Hard-working</h3>
-          <span class="percent" id="angular-pourcent"></span>
-        </div>
-        <div class="bar-container">
-          <span class="progressbar progressgreen" id="progress-angular"></span>
-        </div>
-      </li>
-      
-    </ul>
-
-    <div class="profile1", id="profile1">
-      <img src="amir2.jpg" alt="Amirhossein (Me)">
-  </div>
-    <footer>
-        <p>&copy; 2024 Amirhossein Abedi</p>
-    </footer>
+  <footer class="home-footer">© 2026 Amirhossein Abedi · Updated December 2026</footer>
 </body>
 </html>

@@ -1,173 +1,101 @@
-body {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    height: 100vh;
-    background-color: #333;
-    margin: 0;
+/* Rubik's page. Shared tokens, header and .btn come from ../styles.css */
+
+.rubik {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 24px 24px 64px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 32px;
+  align-items: flex-start;
 }
+
+.board {
+  flex: 1 1 420px;
+  display: flex;
+  justify-content: center;
+  padding: 56px 24px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+}
+
+/* Geometry: front cell 56px, depth cell 30px, 4px gaps/padding.
+   Front face = 124px square, depth D = 72px, cube = 196px. */
+.stage { position: relative; width: 296px; height: 296px; }
+.cube { position: absolute; left: 0; top: 0; width: 196px; height: 196px; }
 
 .face {
-    display: grid;
+  position: absolute;
+  display: grid;
+  gap: 4px;
+  padding: 4px;
+  background: var(--ink);
+  border-radius: 6px;
 }
+.cell { border-radius: 5px; box-shadow: inset 0 -2px 0 rgba(0, 0, 0, .12); }
 
-.cell {
-    border: 1px solid #000;
-}
-
-.front .cell {
-    width: 50px;
-    height: 50px;
-    background-color: orange;
-}
-
-.top .cell {
-    width: 50px;
-    height: 30px;
-    background-color: yellow;
-    margin-right: 12px;
-}
-
-.left .cell {
-    width: 30px;
-    height: 50px;
-    background-color: green;
-}
-
-/* Positioning the faces */
-.front {
-    position: relative;
-    top: 100px;
-    left: 350px;
-    grid-template-columns: repeat(2, 50px);
-    grid-template-rows: repeat(2, 50px);
-    grid-column: 2 / 4;
-    grid-row: 2 / 4;
-}
-
+.front { left: 72px; top: 72px; grid-template-columns: repeat(2, 56px); grid-template-rows: repeat(2, 56px); }
 .top {
-    position: relative;
-    bottom: 62px;
-    left: 318px;
-    grid-template-columns: repeat(2, 50px);
-    grid-template-rows: repeat(2, 30px);
-    transform: skewX(45deg);
-    grid-column: 2 / 4;
-    grid-row: 1 / 2;
+  left: 72px; top: 0;
+  grid-template-columns: repeat(2, 56px); grid-template-rows: repeat(2, 30px);
+  transform-origin: bottom; transform: skewX(45deg);
 }
-
 .left {
-    position: relative;
-    left: 288px;
-    bottom: 70px;
-    grid-template-columns: repeat(2, 30px);
-    grid-template-rows: repeat(2, 50px);
-    transform: skewY(45deg);
-    grid-column: 1 / 2;
-    grid-row: 2 / 4;
+  left: 0; top: 72px;
+  grid-template-columns: repeat(2, 30px); grid-template-rows: repeat(2, 56px);
+  transform-origin: right; transform: skewY(45deg);
+  filter: brightness(.82);
 }
 
-.button {
-    position: relative;
-    background-color: #333;
-    border-radius: 10px;
-    color: white;
-    cursor: pointer;
-    font-size: 18px;
+/* Initial colors; must match num_to_color() in index.html */
+.front .cell { background-color: #f97316; }
+.top .cell { background-color: #facc15; }
+.left .cell { background-color: #16a34a; }
+
+/* Twist buttons: rows to the right of the front face, columns below it */
+.arrow { position: absolute; width: 40px; padding: 0; font-size: 18px; }
+#b1 { left: 210px; top: 84px; }
+#b3 { left: 256px; top: 84px; }
+#b2 { left: 210px; top: 144px; }
+#b4 { left: 256px; top: 144px; }
+#b7 { left: 84px; top: 210px; }
+#b5 { left: 84px; top: 256px; }
+#b8 { left: 144px; top: 210px; }
+#b6 { left: 144px; top: 256px; }
+
+/* Side panel */
+.panel { flex: 0 1 300px; display: flex; flex-direction: column; gap: 14px; }
+.group { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 18px 20px; }
+.group .mono { margin-bottom: 12px; }
+.hint { margin: 10px 0 0; font-size: 13px; color: var(--muted); line-height: 1.5; }
+
+.dpad { display: grid; grid-template-columns: repeat(3, 44px); grid-template-rows: repeat(3, 44px); gap: 6px; }
+.dpad .btn { width: 44px; min-height: 44px; padding: 0; font-size: 18px; }
+#b11 { grid-area: 1 / 2; }
+#b9 { grid-area: 2 / 1; }
+#b10 { grid-area: 2 / 3; }
+#b12 { grid-area: 3 / 2; }
+
+.solve { width: 100%; }
+
+.name {
+  width: 100%;
+  height: 40px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--ink);
+  font: 14px var(--sans);
+  outline: none;
+}
+.name:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+
+@media (max-width: 760px) {
+  .panel { flex-basis: 100%; }
 }
 
-.toleft {
-    bottom: 40px;
-}
-
-.toright {
-    left: 450px;
-    bottom: 40px;
-}
-
-.toup {
-    bottom: 250px;
-    left: 150px;
-}
-
-.todown {
-    top: 200px;
-    left: 110px;
-}
-
-.arrow {
-    width: 50px;
-    height: 50px;
-    border: 0;
-
-}
-
-.down {
-    transform: rotate(270deg);
-    position: relative;
-    left: 10px;
-    bottom: 120px;
-}
-
-.up {
-    transform: rotate(90deg);
-    position: relative;
-    right: 25px;
-    top: 100px;
-}
-
-.right {
-    transform: rotate(180deg);
-}
-
-.arrowright1 {
-    position: relative;
-    right: 240px;
-    bottom: 70px;
-}
-
-.arrowright2 {
-    position: relative;
-    right: 290px;
-    bottom: 20px;
-}
-
-.arrowleft1 {
-    position: relative;
-    right: 110px;
-}
-
-.arrowleft2 {
-    position: relative;
-    right: 160px;
-    top: 50px;
-}
-
-.load{
-    position: relative;
-    bottom: 30px;
-    right: 20px;
-}
-
-.save{
-    position: relative;
-    bottom: 30px;
-    /* right: 130px; */
-}
-
-.name{
-    position: relative;
-    bottom: 100px;
-    left: 130px;
-    border-radius: 5%;
-}
-
-.solve{
-    position: relative;
-    right: 380px;
-    bottom: 250px;
-}
-
-.ongoing {
-    background-color: red;
-}
+/* Highlights the move being played back by the solver */
+.btn.ongoing { background: var(--accent); border-color: var(--accent); color: #fff; }

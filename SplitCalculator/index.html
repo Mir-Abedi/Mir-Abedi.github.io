@@ -3,11 +3,32 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Hangout Bill Splitter</title>
+    <title>Hangout Bill Splitter · Amirhossein Abedi</title>
     <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        // Remap the palettes this page already uses onto the site's colors,
+        // so the classes inside the JS templates below pick them up unchanged.
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                        serif: ['Fraunces', 'Georgia', 'serif'],
+                    },
+                    colors: {
+                        slate: { 50: '#fbfaf7', 100: '#f4f2ec', 200: '#e7e4dc', 300: '#d6d2c7', 400: '#a8a49a', 500: '#6b7180', 600: '#5a6172', 700: '#3d4453', 800: '#1b2230', 900: '#121722', 950: '#0b0f18' },
+                        sky: { 50: '#eef1fc', 100: '#dde3f9', 200: '#bcc8f3', 300: '#93a6ea', 400: '#6680de', 500: '#3f5fd4', 600: '#2b4acb', 700: '#233cab', 800: '#1f348a', 900: '#1c2f70', 950: '#141f4a' },
+                        indigo: { 50: '#eef1fc', 100: '#dde3f9', 200: '#bcc8f3', 300: '#93a6ea', 400: '#6680de', 500: '#3f5fd4', 600: '#2b4acb', 700: '#233cab', 800: '#1f348a', 900: '#1c2f70', 950: '#141f4a' },
+                        green: { 50: '#eef6f1', 100: '#d6eadf', 200: '#aed5c0', 300: '#7fbb9c', 400: '#589f7a', 500: '#4a8f6b', 600: '#3f7d5c', 700: '#33664b', 800: '#2a523d', 900: '#223f30', 950: '#13261c' },
+                    },
+                },
+            },
+        };
+    </script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,400;9..144,600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../styles.css">
     <style>
         body {
             font-family: 'Inter', sans-serif;
@@ -39,16 +60,16 @@
 
         .toggler label {
             position: relative;
-            border: 1px solid #d6d6d6;
+            border: 1px solid #e7e4dc;
             border-radius: 36px;
-            background: #e4e8e8;
+            background: #f4f2ec;
             cursor: pointer;
         }
 
         .toggler label::after {
             display: block;
             border-radius: 100%;
-            background-color: #d7062a;
+            background-color: #a8a49a;
             content: '';
             animation-name: toggler-size;
             animation-duration: 0.15s;
@@ -77,7 +98,7 @@
         }
 
         .toggler input:checked + label::after {
-            background-color: #50ac5d;
+            background-color: #3f7d5c;
             animation-name: toggler-size2;
         }
 
@@ -145,30 +166,36 @@
         }
     </style>
 </head>
-<body class="bg-slate-100 text-slate-800 antialiased">
+<body class="bg-slate-50 text-slate-800 antialiased">
 
-    <div class="container mx-auto p-4 md:p-8 max-w-7xl">
+    <header class="app-header">
+        <a class="app-back" href="../">← Amirhossein Abedi</a>
+        <h1 class="app-title">Hangout Bill Splitter</h1>
+        <p class="app-desc">Add the people and the items on the bill, enter how much of each item everyone had, and get each person's share with tax included.</p>
+    </header>
+
+    <div class="mx-auto px-6 pt-4 pb-16 max-w-[1100px]">
         <!-- Main Controls -->
-        <div class="flex flex-col md:flex-row justify-center items-center gap-3 mb-8 pt-8">
-            <button id="add-person-btn" class="w-full md:w-auto bg-sky-600 text-white font-semibold py-2 px-5 rounded-lg shadow-md hover:bg-sky-700 transition-all duration-300 transform hover:scale-105 flex items-center justify-center gap-2">
+        <div class="flex flex-col md:flex-row justify-start items-center gap-3 mb-6">
+            <button id="add-person-btn" class="w-full md:w-auto bg-sky-600 text-white font-medium py-2.5 px-5 rounded-lg hover:bg-sky-700 transition-colors duration-200 flex items-center justify-center gap-2">
                 <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" x2="19" y1="8" y2="14"/><line x1="22" x2="16" y1="11" y2="11"/></svg>
                 Add Person
             </button>
-            <button id="add-item-btn" class="w-full md:w-auto bg-indigo-600 text-white font-semibold py-2 px-5 rounded-lg shadow-md hover:bg-indigo-700 transition-all duration-300 transform hover:scale-105 flex items-center justify-center gap-2">
+            <button id="add-item-btn" class="w-full md:w-auto bg-white text-slate-800 border border-slate-200 font-medium py-2.5 px-5 rounded-lg hover:border-sky-600 hover:text-sky-600 transition-colors duration-200 flex items-center justify-center gap-2">
                 <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><line x1="12" x2="12" y1="8" y2="16"/><line x1="8" x2="16" y1="12" y2="12"/></svg>
                 Add Item
             </button>
         </div>
         
         <!-- Placeholder message -->
-        <div id="placeholder" class="text-center text-slate-500 py-10">
+        <div id="placeholder" class="text-center text-slate-500 py-14 border-2 border-dashed border-slate-200 rounded-xl">
             <p>Start by adding people and items to build your expense sheet.</p>
         </div>
 
         <!-- Main content area -->
         <div id="main-content" class="hidden">
             <!-- Desktop Table View -->
-            <div class="hidden md:block bg-white p-4 rounded-xl shadow-lg">
+            <div class="hidden md:block bg-white p-4 rounded-xl border border-slate-200">
                 <div class="overflow-x-auto custom-scrollbar">
                     <table id="desktop-table" class="w-full min-w-[600px] border-collapse">
                         <!-- JS will generate table content here -->
@@ -194,14 +221,14 @@
 
         <!-- Calculation and Results -->
         <div id="calculation-section" class="mt-8 hidden">
-            <div class="bg-white p-6 rounded-xl shadow-lg">
-                <h2 class="text-xl font-bold mb-4 text-slate-900">Final Calculation</h2>
+            <div class="bg-white p-6 rounded-xl border border-slate-200">
+                <h2 class="font-serif text-2xl mb-4 text-slate-900">Final calculation</h2>
                 <div class="flex flex-col sm:flex-row items-center gap-4">
                     <div class="relative w-full sm:w-auto flex-grow">
                         <label for="tax-input" class="absolute -top-2 left-2 inline-block bg-white px-1 text-xs font-medium text-slate-500">Tax (%)</label>
                         <input type="number" id="tax-input" placeholder="0" class="w-full px-3 py-2 text-slate-900 bg-transparent border border-slate-300 rounded-md focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none transition">
                     </div>
-                    <button id="calculate-btn" class="w-full sm:w-auto bg-green-600 text-white font-bold py-2.5 px-8 rounded-lg shadow-md hover:bg-green-700 transition-all duration-300 transform hover:scale-105">
+                    <button id="calculate-btn" class="w-full sm:w-auto bg-green-600 text-white font-semibold py-2.5 px-8 rounded-lg hover:bg-green-700 transition-colors duration-200">
                         Calculate
                     </button>
                 </div>

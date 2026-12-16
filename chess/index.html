@@ -3,73 +3,120 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Chess Game</title>
+    <title>Chess vs Stockfish · Amirhossein Abedi</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Fraunces:opsz,wght@9..144,400;9..144,600&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+Symbols+2&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../styles.css">
     <style>
-        body {
-            font-family: Arial, sans-serif;
+        .game {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 24px 24px 64px;
             display: flex;
-            flex-direction: column;
-            align-items: center;
-            padding: 20px;
+            flex-wrap: wrap;
+            gap: 32px;
+            align-items: flex-start;
+        }
+        .board-wrap {
+            padding: 14px;
+            background: var(--ink);
+            border-radius: 14px;
+            box-shadow: 0 18px 40px rgba(27, 34, 48, .18);
         }
         .chessboard {
             display: grid;
-            grid-template-columns: repeat(8, 60px);
-            grid-template-rows: repeat(8, 60px);
-            border: 2px solid #333;
-            margin-bottom: 20px;
+            grid-template-columns: repeat(8, 1fr);
+            grid-template-rows: repeat(8, 1fr);
+            width: min(calc(100vw - 76px), 560px);
+            aspect-ratio: 1;
+            border-radius: 6px;
+            overflow: hidden;
         }
         .square {
-            width: 60px;
-            height: 60px;
+            position: relative;
             display: flex;
             justify-content: center;
             align-items: center;
-            font-size: 40px;
+            font-family: 'Noto Sans Symbols 2', 'Segoe UI Symbol', 'Apple Symbols', sans-serif;
+            font-size: min(8.4vw, 50px);
+            line-height: 1;
             cursor: pointer;
+            user-select: none;
         }
-        .light {
-            background-color: #f0d9b5;
+        .light { background-color: #ece8de; }
+        .dark { background-color: #8293bd; }
+        .selected { background-color: #f2d27a; }
+        .possible-move::after {
+            content: '';
+            position: absolute;
+            width: 30%;
+            height: 30%;
+            border-radius: 50%;
+            background: rgba(27, 34, 48, .28);
         }
-        .dark {
-            background-color: #b58863;
+        .possible-move:not(:empty)::after {
+            width: 86%;
+            height: 86%;
+            background: transparent;
+            border: 4px solid rgba(27, 34, 48, .32);
         }
-        .selected {
-            background-color: rgba(0, 255, 0, 0.5);
+        .piece-w { color: #fff; -webkit-text-stroke: 1.4px var(--ink); text-shadow: 0 2px 3px rgba(0, 0, 0, .25); }
+        .piece-b { color: var(--ink); text-shadow: 0 2px 3px rgba(0, 0, 0, .2); }
+
+        .side { flex: 1 1 260px; max-width: 360px; display: flex; flex-direction: column; gap: 14px; }
+        .group { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 18px 20px; }
+        .group .mono { margin-bottom: 12px; }
+        .status {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-family: var(--serif);
+            font-size: 24px;
         }
-        .possible-move {
-            background-color: rgba(0, 0, 255, 0.3);
-        }
-        .controls {
-            margin-bottom: 20px;
-        }
-        button {
-            padding: 8px 16px;
-            margin: 0 5px;
-            cursor: pointer;
-        }
+        .status::before { content: ''; width: 10px; height: 10px; border-radius: 50%; background: var(--green); }
+        .controls { display: flex; flex-wrap: wrap; gap: 8px; }
+        .hint { margin: 10px 0 0; font-size: 13px; color: var(--muted); line-height: 1.5; }
+        .hint code { font-family: var(--mono); font-size: 12px; background: var(--accent-soft); padding: 1px 5px; border-radius: 4px; white-space: nowrap; }
         .history {
             max-height: 200px;
             overflow-y: auto;
-            border: 1px solid #ccc;
-            padding: 10px;
-            width: 480px;
-        }
-        .status {
-            margin: 10px 0;
-            font-weight: bold;
+            font-family: var(--mono);
+            font-size: 13px;
         }
     </style>
 </head>
 <body>
-    <h1>Chess Game</h1>
-    <div class="controls">
-        <button id="undoBtn" disabled>Undo Move</button>
-        <button id="resetBtn">Reset Board</button>
-        <button id="fenBtn">Export</button>
-    </div>
-    <div class="status" id="status">White's turn</div>
-    <div class="chessboard" id="chessboard"></div>
+    <header class="app-header">
+        <a class="app-back" href="../">← Amirhossein Abedi</a>
+        <h1 class="app-title">Chess vs Stockfish</h1>
+        <p class="app-desc">You play White. Click a piece to see where it can go, then click a highlighted square to move. The Stockfish engine answers as Black.</p>
+    </header>
+
+    <main class="game">
+        <div class="board-wrap">
+            <div class="chessboard" id="chessboard"></div>
+        </div>
+
+        <div class="side">
+            <section class="group">
+                <div class="mono">Turn</div>
+                <div class="status" id="status">White's turn</div>
+            </section>
+
+            <section class="group">
+                <div class="mono">Game</div>
+                <div class="controls">
+                    <button id="undoBtn" class="btn" disabled>Undo move</button>
+                    <button id="resetBtn" class="btn">Reset board</button>
+                    <button id="fenBtn" class="btn">Copy FEN</button>
+                </div>
+                <p class="hint">Undo takes back your last move and the engine's reply. Copy FEN puts the current position on your clipboard.</p>
+                <p class="hint">To start from any position, add it to the link: <code>?fen=…</code></p>
+            </section>
+        </div>
+    </main>
+
     <div style="display: none;">
         <h3>Current FEN:</h3>
         <input type="text" id="fenDisplay" style="width: 480px;" readonly>
@@ -210,6 +257,7 @@
                         
                         if (board[row][col]) {
                             square.textContent = getPieceSymbol(board[row][col]);
+                            square.classList.add(board[row][col] === board[row][col].toUpperCase() ? 'piece-w' : 'piece-b');
                         }
                         
                         // Highlight selected square
@@ -228,13 +276,13 @@
                 }
             }
 
-            // Get Unicode symbol for piece
+            // Get Unicode symbol for piece: the solid glyph for both sides, colored by
+            // .piece-w / .piece-b. ︎ stops iOS drawing the pawn as an emoji.
             function getPieceSymbol(piece) {
                 const symbols = {
-                    'P': '♙', 'N': '♘', 'B': '♗', 'R': '♖', 'Q': '♕', 'K': '♔',
                     'p': '♟', 'n': '♞', 'b': '♝', 'r': '♜', 'q': '♛', 'k': '♚'
                 };
-                return symbols[piece];
+                return symbols[piece.toLowerCase()] + '︎';
             }
 
             // Handle square click
